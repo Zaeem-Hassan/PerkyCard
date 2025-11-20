@@ -1,0 +1,1 @@
+import{j as e}from"./index-9e31a097.js";function n(){return e.jsx("div",{className:"min-h-screen flex items-center justify-center",children:e.jsxs("div",{className:"text-center",children:[e.jsx("h1",{className:"text-4xl font-bold mb-4",children:"Scan QR Code"}),e.jsx("p",{className:"text-gray-600",children:"Customer scanning interface coming soon..."})]})})}export{n as default};

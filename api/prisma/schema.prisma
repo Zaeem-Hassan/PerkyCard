@@ -1,0 +1,172 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  firstName String
+  lastName  String
+  role      UserRole @default(MERCHANT)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Merchant specific fields
+  businessName     String?
+  businessAddress  String?
+  businessPhone    String?
+  businessEmail    String?
+  businessLogo     String?
+  businessWebsite  String?
+  
+  // Subscription fields
+  stripeCustomerId String?
+  stripeSubscriptionId String?
+  subscriptionStatus   SubscriptionStatus @default(FREE)
+  subscriptionEndDate  DateTime?
+  
+  // Relations
+  cards      Card[]
+  customers  Customer[]
+  analytics  Analytics[]
+  
+  @@map("users")
+}
+
+model Card {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  totalStamps Int
+  reward      String
+  
+  // Design fields
+  primaryColor   String   @default("#3B82F6")
+  secondaryColor String   @default("#1E40AF")
+  backgroundColor String  @default("#FFFFFF")
+  icon           String?  // URL to icon image
+  
+  // QR Code fields
+  qrCode      String   @unique
+  qrCodeImage String?
+  
+  // Status fields
+  isActive    Boolean  @default(true)
+  isPublic    Boolean  @default(true)
+  validFrom   DateTime @default(now())
+  validUntil  DateTime?
+  
+  // Timestamps
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  merchantId String
+  merchant   User     @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  stamps     Stamp[]
+  
+  @@map("cards")
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  email     String?
+  phone     String?
+  firstName String?
+  lastName  String?
+  
+  // Optional customer info
+  dateOfBirth DateTime?
+  notes       String?
+  
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  merchantId String
+  merchant   User   @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  stamps     Stamp[]
+  
+  @@unique([merchantId, email])
+  @@map("customers")
+}
+
+model Stamp {
+  id        String   @id @default(cuid())
+  stampNumber Int
+  
+  // Optional fields for stamp details
+  notes     String?
+  location  String?  // Store location if merchant has multiple locations
+  
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  cardId    String
+  card      Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  customerId String
+  customer  Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  
+  @@unique([cardId, customerId, stampNumber])
+  @@map("stamps")
+}
+
+model Analytics {
+  id        String   @id @default(cuid())
+  
+  // Analytics data
+  eventType AnalyticsEvent
+  eventData Json?    // Store additional event data as JSON
+  
+  // Timestamps
+  createdAt DateTime @default(now())
+  
+  // Relations
+  merchantId String
+  merchant   User   @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  
+  @@map("analytics")
+}
+
+enum UserRole {
+  MERCHANT
+  ADMIN
+}
+
+enum SubscriptionStatus {
+  FREE
+  ACTIVE
+  CANCELLED
+  PAST_DUE
+  SUSPENDED
+}
+
+enum AnalyticsEvent {
+  CARD_CREATED
+  CARD_UPDATED
+  CARD_DELETED
+  CUSTOMER_CREATED
+  CUSTOMER_UPDATED
+  STAMP_ADDED
+  STAMP_REDEEMED
+  REWARD_REDEEMED
+  QR_SCANNED
+  LOGIN
+  LOGOUT
+  SUBSCRIPTION_STARTED
+  SUBSCRIPTION_CANCELLED
+  SUBSCRIPTION_UPDATED
+}

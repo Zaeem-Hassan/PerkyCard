@@ -1,0 +1,1 @@
+import{j as s}from"./index-9e31a097.js";function t(){return s.jsxs("div",{className:"p-6",children:[s.jsx("h1",{className:"text-3xl font-bold text-gray-900 mb-6",children:"Settings"}),s.jsx("div",{className:"bg-white rounded-lg shadow p-6",children:s.jsx("p",{className:"text-gray-600",children:"Settings page coming soon..."})})]})}export{t as default};
